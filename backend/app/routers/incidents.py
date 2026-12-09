@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 from app.core.security import get_current_user
 from app.database.session import get_db
 from app.models.incident import Incident
+from app.models.ml_model import MLModel
 from app.models.incident_permission import IncidentPermission
 from app.models.user import User
 from app.permissions.checks import (
@@ -38,10 +39,14 @@ def create_incident(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
+    if incident_data.ml_model_id is not None and db.get(MLModel, incident_data.ml_model_id) is None:
+        raise HTTPException(status_code=404, detail="ML model not found")
+
     incident = Incident(
         title=incident_data.title,
         description=incident_data.description,
         incident_type=incident_data.incident_type,
+        ml_model_id=incident_data.ml_model_id,
         status="open",
         owner_id=current_user.id,
     )
@@ -108,6 +113,9 @@ def update_incident(
     check_incident_permission(db, incident, current_user, "update")
 
     update_data = incident_data.model_dump(exclude_unset=True)
+
+    if update_data.get("ml_model_id") is not None and db.get(MLModel, update_data["ml_model_id"]) is None:
+        raise HTTPException(status_code=404, detail="ML model not found")
 
     for field, value in update_data.items():
         setattr(incident, field, value)

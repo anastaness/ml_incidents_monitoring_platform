@@ -23,6 +23,12 @@ class Incident(Base):
         nullable=False,
     )
 
+    ml_model_id: Mapped[int | None] = mapped_column(
+        ForeignKey("ml_models.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
+    )
+
     owner_id: Mapped[int] = mapped_column(
         ForeignKey("users.id", ondelete="CASCADE"),
         nullable=False,
@@ -36,5 +42,6 @@ class Incident(Base):
     )
 
     owner = relationship("User", back_populates="incidents")
+    ml_model = relationship("MLModel", back_populates="incidents")
 
 

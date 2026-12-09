@@ -7,6 +7,7 @@ class IncidentCreate(BaseModel):
     title: str = Field(min_length=1, max_length=150)
     description: str | None = None
     incident_type: str = Field(min_length=1, max_length=50)
+    ml_model_id: int | None = None
 
 
 class IncidentUpdate(BaseModel):
@@ -14,6 +15,7 @@ class IncidentUpdate(BaseModel):
     description: str | None = None
     incident_type: str | None = Field(default=None, min_length=1, max_length=50)
     status: str | None = Field(default=None, min_length=1, max_length=30)
+    ml_model_id: int | None = None
 
     @model_validator(mode="after")
     def validate_update(self):
@@ -34,6 +36,7 @@ class IncidentResponse(BaseModel):
     incident_type: str
     status: str
     owner_id: int
+    ml_model_id: int | None
     created_at: datetime
 
     model_config = ConfigDict(from_attributes=True)
