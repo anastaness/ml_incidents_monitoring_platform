@@ -3,6 +3,10 @@ import logging
 from fastapi import FastAPI
 
 from app.routers.auth import router as auth_router
+from app.routers.incidents import router as incidents_router
+from app.routers.permissions import router as permissions_router
+from app.routers.access_requests import router as access_requests_router
+from app.routers.audit import router as audit_router
 
 
 logging.basicConfig(
@@ -17,17 +21,17 @@ app = FastAPI(
 )
 
 app.include_router(auth_router)
+app.include_router(incidents_router)
+app.include_router(permissions_router)
+app.include_router(access_requests_router)
+app.include_router(audit_router)
 
 
 @app.get("/")
 def root():
-    return {
-        "message": "ML Monitor API is running"
-    }
+    return {"message": "ML Monitor API is running"}
 
 
 @app.get("/health")
 def health_check():
-    return {
-        "status": "healthy"
-    }
+    return {"status": "healthy"}

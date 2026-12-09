@@ -140,3 +140,21 @@ def test_register_login_allowed_symbols(client):
         json={"login": "Ab.c_12-x", "password": "StrongPass1!"},
     )
     assert response.status_code == 201
+
+
+def test_me_with_valid_token(client):
+    client.post("/api/register", json={"login": "me_user", "password": "StrongPass1!"})
+    login = client.post("/api/login", json={"login": "me_user", "password": "StrongPass1!"})
+    response = client.get("/api/me", headers={"Authorization": f"Bearer {login.json()['access_token']}"})
+    assert response.status_code == 200
+    assert response.json()["login"] == "me_user"
+
+
+def test_me_without_token(client):
+    response = client.get("/api/me")
+    assert response.status_code in (401, 403)
+
+
+def test_me_with_invalid_token(client):
+    response = client.get("/api/me", headers={"Authorization": "Bearer invalid.token.value"})
+    assert response.status_code == 401
